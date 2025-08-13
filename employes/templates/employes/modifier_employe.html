@@ -1,0 +1,121 @@
+{% extends "employes/base.html" %}
+
+{% block content %}
+<div class="container mx-auto p-4">
+    <!-- En-tête -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Modifier l'employé</h1>
+        <div class="flex gap-2">
+            <a href="{% url 'list_employees' %}" class="btn btn-outline btn-sm">
+                ← Liste
+            </a>
+            <a href="{% url 'detail_employee' employe.id %}" class="btn btn-outline btn-sm">
+                👁️ Voir détails
+            </a>
+        </div>
+    </div>
+
+    <!-- Formulaire de modification -->
+    <div class="card w-full max-w-2xl mx-auto bg-base-100 shadow-xl">
+        <div class="card-body">
+            <!-- En-tête avec info employé actuel -->
+            <div class="flex items-center gap-3 mb-6">
+                <div class="avatar placeholder">
+                    <div class="bg-neutral text-neutral-content rounded-full w-12">
+                        <span>
+                            {% with employe.nom|slice:":2" as initiales %}
+                                {{ initiales|upper }}
+                            {% endwith %}
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="card-title">Modification de {{ employe.nom }}</h2>
+                    <p class="text-sm text-base-content/60">ID: #{{ employe.id }}</p>
+                </div>
+            </div>
+
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+
+                <!-- Nom complet -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Nom complet *</span>
+                    </label>
+                    <input type="text" name="nom" value="{{ employe.nom }}"
+                           placeholder="Ex: Kouamé Yao"
+                           class="input input-bordered" required>
+                </div>
+
+                <!-- Email -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Adresse email *</span>
+                    </label>
+                    <input type="email" name="email" value="{{ employe.email }}"
+                           placeholder="Ex: kouame.yao@company.ci"
+                           class="input input-bordered" required>
+                </div>
+
+                <!-- Poste -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Poste *</span>
+                    </label>
+                    <select name="poste_id" class="select select-bordered" required>
+                        <option value="">Sélectionner un poste</option>
+                        {% for poste in postes %}
+                            <option value="{{ poste.id }}"
+                                    {% if poste.id == employe.poste.id %}selected{% endif %}>
+                                {{ poste.poste }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <label class="label">
+                        <span class="label-text-alt">Poste actuel: {{ employe.poste.poste }}</span>
+                    </label>
+                </div>
+
+                <!-- Salaire -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Salaire (FCFA) *</span>
+                    </label>
+                    <input type="number" name="salaire" value="{{ employe.salaire }}"
+                           placeholder="Ex: 850000"
+                           class="input input-bordered" min="0" step="1000" required>
+                    <label class="label">
+                        <span class="label-text-alt">Salaire actuel: {{ employe.salaire|floatformat:0 }} FCFA</span>
+                    </label>
+                </div>
+
+                <!-- Informations de modification -->
+                <div class="alert alert-warning">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                    <span>Attention : Les modifications seront sauvegardées immédiatement.</span>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="card-actions justify-end mt-6">
+                    <a href="{% url 'detail_employee' employe.id %}" class="btn btn-outline">
+                        Annuler
+                    </a>
+                    <button type="submit" class="btn btn-warning">
+                        💾 Sauvegarder les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Informations supplémentaires -->
+    <div class="mt-6 text-center">
+        <div class="text-sm text-base-content/60">
+            📝 Dernière modification : Maintenant
+        </div>
+    </div>
+</div>
+{% endblock %}

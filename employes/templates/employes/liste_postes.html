@@ -1,0 +1,139 @@
+{% extends "employes/base.html" %}
+
+{% block content %}
+<div class="container mx-auto p-4">
+    <!-- En-tête -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Gestion des Postes</h1>
+        <div class="flex gap-2">
+            <a href="{% url 'list_employees' %}" class="btn btn-outline">
+                👥 Voir les employés
+            </a>
+            <button class="btn btn-primary">
+                + Ajouter un poste
+            </button>
+        </div>
+    </div>
+
+    <!-- Statistiques des postes -->
+    <div class="stats shadow mb-6">
+        <div class="stat">
+            <div class="stat-title">Total Postes</div>
+            <div class="stat-value">{{ postes.count }}</div>
+            <div class="stat-desc">Différents types de postes</div>
+        </div>
+        <div class="stat">
+            <div class="stat-title">Poste le plus populaire</div>
+            <div class="stat-value text-sm">
+                {% if postes %}
+                    {% for poste in postes %}
+                        {% if forloop.first %}
+                            {{ poste.poste }}
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    Aucun
+                {% endif %}
+            </div>
+        </div>
+        <div class="stat">
+            <div class="stat-title">Total Employés</div>
+            <div class="stat-value text-primary">
+                {% for poste in postes %}{{ poste.nb_employes|add:0 }}{% if not forloop.last %}{% endif %}{% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Grille des postes -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for poste in postes %}
+        <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+            <div class="card-body">
+                <!-- En-tête de la carte -->
+                <div class="flex justify-between items-start mb-4">
+                    <h2 class="card-title text-lg">{{ poste.poste }}</h2>
+                    <div class="badge badge-primary">{{ poste.nb_employes }} employé{{ poste.nb_employes|pluralize }}</div>
+                </div>
+
+                <!-- Statistiques du poste -->
+                <div class="stats stats-vertical shadow-sm">
+                    <div class="stat px-4 py-2">
+                        <div class="stat-title text-xs">Employés</div>
+                        <div class="stat-value text-2xl text-primary">{{ poste.nb_employes }}</div>
+                    </div>
+                </div>
+
+                <!-- Barre de progression relative -->
+                <div class="mb-4">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span>Popularité</span>
+                        <span>{{ poste.nb_employes }}/{{ postes.0.nb_employes|default:1 }}</span>
+                    </div>
+                    <progress class="progress progress-primary"
+                              value="{{ poste.nb_employes }}"
+                              max="{% if postes %}{{ postes.0.nb_employes|default:1 }}{% else %}1{% endif %}">
+                    </progress>
+                </div>
+
+                <!-- Actions -->
+                <div class="card-actions justify-end">
+                    {% if poste.nb_employes > 0 %}
+                        <a href="{% url 'list_employees' %}?poste_filter={{ poste.id }}"
+                           class="btn btn-sm btn-outline">
+                            👥 Voir employés
+                        </a>
+                    {% endif %}
+                    <div class="dropdown dropdown-end">
+                        <div tabindex="0" role="button" class="btn btn-sm btn-square btn-ghost">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-5 h-5 stroke-current">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"></path>
+                            </svg>
+                        </div>
+                        <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
+                            <li><a>📝 Modifier le poste</a></li>
+                            {% if poste.nb_employes == 0 %}
+                                <li><a class="text-error">🗑️ Supprimer</a></li>
+                            {% else %}
+                                <li><a class="text-base-content/50" disabled>🗑️ Supprimer ({{ poste.nb_employes }} employé{{ poste.nb_employes|pluralize }})</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <!-- Message si aucun poste -->
+        <div class="col-span-full">
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body text-center py-12">
+                    <div class="text-6xl mb-4">📋</div>
+                    <h2 class="card-title justify-center mb-2">Aucun poste disponible</h2>
+                    <p class="text-base-content/60 mb-6">
+                        Commencez par créer des postes pour organiser vos employés.
+                    </p>
+                    <button class="btn btn-primary">
+                        + Créer le premier poste
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Section d'aide -->
+    <div class="mt-8">
+        <div class="alert alert-info">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div>
+                <h3 class="font-bold">À propos des postes</h3>
+                <div class="text-sm">
+                    Les postes permettent de catégoriser vos employés. Vous ne pouvez pas supprimer un poste qui a des employés assignés.
+                    Modifiez ou réassignez d'abord les employés avant de supprimer un poste.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

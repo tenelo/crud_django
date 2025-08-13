@@ -1,0 +1,98 @@
+{% extends "employes/base.html" %}
+
+{% block content %}
+<div class="container mx-auto p-4">
+    <!-- En-tête -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-error">Supprimer l'employé</h1>
+        <a href="{% url 'list_employees' %}" class="btn btn-outline">
+            ← Retour à la liste
+        </a>
+    </div>
+
+    <!-- Carte de confirmation de suppression -->
+    <div class="card w-full max-w-2xl mx-auto bg-base-100 shadow-xl border-2 border-error">
+        <div class="card-body">
+            <!-- Icône d'alerte -->
+            <div class="flex justify-center mb-6">
+                <div class="bg-error/10 p-4 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Message de confirmation -->
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-error mb-2">
+                    Confirmer la suppression
+                </h2>
+                <p class="text-lg text-base-content/70">
+                    Êtes-vous sûr de vouloir supprimer cet employé ?
+                </p>
+            </div>
+
+            <!-- Informations de l'employé à supprimer -->
+            <div class="bg-base-200 rounded-lg p-6 mb-6">
+                <div class="flex items-center gap-4">
+                    <!-- Avatar -->
+                    <div class="avatar placeholder">
+                        <div class="bg-neutral text-neutral-content rounded-full w-16">
+                            <span class="text-xl">
+                                {% with employe.nom|slice:":2" as initiales %}
+                                    {{ initiales|upper }}
+                                {% endwith %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Détails -->
+                    <div class="flex-1">
+                        <h3 class="text-xl font-bold">{{ employe.nom }}</h3>
+                        <p class="text-base-content/60">{{ employe.email }}</p>
+                        <div class="flex gap-2 mt-2">
+                            <div class="badge badge-outline">{{ employe.poste.poste }}</div>
+                            <div class="badge badge-ghost">{{ employe.salaire|floatformat:0 }} FCFA</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Avertissement -->
+            <div class="alert alert-error mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div>
+                    <h4 class="font-bold">Action irréversible !</h4>
+                    <div class="text-sm">Cette action ne peut pas être annulée. Toutes les données de cet employé seront définitivement perdues.</div>
+                </div>
+            </div>
+
+            <!-- Formulaire de confirmation -->
+            <form method="POST">
+                {% csrf_token %}
+                <div class="card-actions justify-between">
+                    <!-- Bouton Annuler -->
+                    <a href="{% url 'detail_employee' employe.id %}" class="btn btn-outline btn-lg">
+                        ✅ Non, annuler
+                    </a>
+
+                    <!-- Bouton Confirmer la suppression -->
+                    <button type="submit" class="btn btn-error btn-lg"
+                            onclick="return confirm('DERNIÈRE CHANCE : Voulez-vous vraiment supprimer {{ employe.nom }} définitivement ?')">
+                        🗑️ Oui, supprimer définitivement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Note informative -->
+    <div class="mt-6 text-center">
+        <div class="text-sm text-base-content/60">
+            💡 Conseil : Vous pouvez plutôt modifier les informations de l'employé au lieu de le supprimer.
+        </div>
+    </div>
+</div>
+{% endblock %}

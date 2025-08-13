@@ -1,0 +1,169 @@
+{% extends "employes/base2.html" %}
+
+{% block content %}
+    <div class="container mx-auto p-4">
+        <!-- En-tête avec titre et bouton d'ajout -->
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold">Liste des Employés</h1>
+            <button class="btn btn-accent">
+                <!-- Lien vers la page d'ajout d'employé -->
+                <a href="{% url 'add_employee' %}" class="text-white">+ Ajouter Employé</a>
+            </button>
+        </div>
+
+        <!-- Section des statistiques -->
+        <div class="stats shadow mb-6">
+            <div class="stat">
+                <div class="stat-title">Total Employés</div>
+                <!-- Compte le nombre total d'employés -->
+                <div class="stat-value">{{ employes.paginator.count }}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Postes Différents</div>
+                <!-- Compte le nombre de postes disponibles -->
+                <div class="stat-value">{{ postes.count }}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Salaire Moyen</div>
+                <!-- Affiche le salaire moyen avec format sans décimales -->
+                <div class="stat-value">{{ salaire_moyen|floatformat:0 }} FCFA</div>
+            </div>
+        </div>
+
+        <!-- Formulaire de filtre par poste -->
+        <div class="mb-4">
+            <form method="GET" class="flex gap-2">
+                <!-- Dropdown pour sélectionner un poste -->
+                <select name="poste_filter" class="select select-bordered">
+                    <option value="">Tous les postes</option>
+                    {% for poste in postes %}
+                        <!-- Option sélectionnée si elle correspond au filtre actuel -->
+                        <option value="{{ poste.id }}"
+                                {% if request.GET.poste_filter == poste.id|stringformat:"s" %}selected{% endif %}>
+                            {{ poste.poste }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">Filtrer</button>
+                <!-- Bouton pour réinitialiser le filtre -->
+                <a href="?" class="btn btn-outline">Réinitialiser</a>
+            </form>
+        </div>
+
+        <!-- Tableau principal des employés -->
+        <div class="overflow-x-auto">
+            <table class="table table-xs w-full">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Poste</th>
+                        <th>Salaire (FCFA)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Boucle sur tous les employés -->
+                    {% for employe in employes %}
+                    <tr class="hover">
+                        <!-- ID de l'employé -->
+                        <td>{{ employe.id }}</td>
+
+                        <!-- Nom en gras -->
+                        <td>
+                            <div class="font-bold">{{ employe.nom }}</div>
+                        </td>
+
+                        <!-- Email cliquable (ouvre le client mail) -->
+                        <td>
+                            <a href="mailto:{{ employe.email }}" class="link link-primary">
+                                {{ employe.email }}
+                            </a>
+                        </td>
+
+                        <!-- Poste affiché comme un badge -->
+                        <td>
+                            <div class="badge badge-outline">{{ employe.poste.poste }}</div>
+                        </td>
+
+                        <!-- Salaire formaté sans décimales -->
+                        <td>
+                            <div class="font-mono">{{ employe.salaire|floatformat:0 }}</div>
+                        </td>
+
+                        <!-- Boutons d'actions -->
+                        <td>
+                            <div class="flex gap-1">
+                                <!-- Bouton Voir les détails -->
+                                <a href="{% url 'detail_employee' employe.id %}"
+                                   class="btn btn-xs btn-info">Voir</a>
+
+                                <!-- Bouton Modifier -->
+                                <a href="{% url 'edit_employee' employe.id %}"
+                                   class="btn btn-xs btn-warning">Modifier</a>
+
+                                <!-- Bouton Supprimer avec confirmation JavaScript -->
+                                <a href="{% url 'delete_employee' employe.id %}"
+                                   class="btn btn-xs btn-error"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer {{ employe.nom }} ?')">
+                                   Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Message affiché si aucun employé n'est trouvé -->
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-8">
+                            <div class="text-gray-500">
+                                Aucun employé trouvé.
+                                <br>
+                                <!-- Lien pour ajouter le premier employé -->
+                                <a href="{% url 'add_employee' %}" class="btn btn-primary btn-sm mt-2">
+                                    Ajouter le premier employé
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+                <!-- Footer du tableau (répète les en-têtes) -->
+                <tfoot>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Poste</th>
+                        <th>Salaire (FCFA)</th>
+                        <th>Actions</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Section de pagination (si activée) -->
+        {% if employes.has_other_pages %}
+        <div class="flex justify-center mt-6">
+            <div class="btn-group">
+                <!-- Bouton page précédente -->
+                {% if employes.has_previous %}
+                    <a href="?page={{ employes.previous_page_number }}" class="btn">«</a>
+                {% endif %}
+
+                <!-- Indicateur de page actuelle -->
+                <span class="btn btn-active">
+                    Page {{ employes.number }} sur {{ employes.paginator.num_pages }}
+                </span>
+
+                <!-- Bouton page suivante -->
+                {% if employes.has_next %}
+                    <a href="?page={{ employes.next_page_number }}" class="btn">»</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}
